@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="local-token" content="{{ token }}">
+  <title>语盾 · 训练数据筛查</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/audit.css">
+  <link rel="stylesheet" href="/static/workspace.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="side">
+      <div class="brand"><span class="brand-mark">语</span><div><strong>语盾</strong><small>训练数据筛查</small></div></div>
+      <div class="side-heading">工作空间 / WORKSPACE</div>
+      <nav class="side-nav" aria-label="工作台导航">
+        <a class="nav-item nav-link active" href="#workspace-start"><span>◈</span> 数据与筛查 <b>01</b></a>
+        <a class="nav-item nav-link" href="#review-section"><span>◇</span> 隔离与复核 <b>02</b></a>
+        <a class="nav-item nav-link" href="#fixed-review"><span>▤</span> 固定队列 <b>03</b></a>
+        <a class="nav-item nav-link" href="#evaluation-panel"><span>◫</span> 重训评估 <b>04</b></a>
+      </nav>
+      <div class="side-foot"><span class="status-dot"></span> 本地工作区 <small>文本与结果保存在本机</small></div>
+    </aside>
+    <main class="main">
+      <header class="top" id="workspace-start"><div><span class="breadcrumb">语盾工作台 <span>/</span> 训练数据安全</span><h1>训练数据筛查</h1><p>从导入、隔离到复核与重训，在一个工作区追踪每一步。</p></div><div class="top-badge"><span class="status-dot"></span> 本地实验版</div></header>
+      <div class="notice"><span class="notice-icon">i</span><div><strong>筛查线索需要人工核验</strong><span>可疑分数反映模型或数据异常，不代表已确认投毒。当前方法为实验性基线。</span></div></div>
+      <section class="workflow"><div class="step"><span>01</span><div><b>导入数据</b><small>选择文本和标签</small></div></div><div class="step"><span>02</span><div><b>自动筛查</b><small>设置复核比例</small></div></div><div class="step"><span>03</span><div><b>逐条复核</b><small>确认隔离或恢复</small></div></div><div class="step"><span>04</span><div><b>导出结果</b><small>保留记录与原文</small></div></div></section>
+      <div class="grid">
+        <section class="panel import"><div class="panel-head"><div><span class="eyebrow">01 / DATASET</span><h2>选择数据集</h2><p>CSV 或 JSONL 需含 text、label；0 正常，1 潜在注入。</p></div><span class="chip">UTF-8 · 最多 10 MB</span></div>
+          <details class="data-card"><summary>导入数据卡 · 来源、许可与标签定义</summary><p class="micro">选文件前填写；可留空，但会标记为未声明。声明不等于程序已核验，勿填写凭据或个人敏感信息。</p><label class="field-label" for="import-source">数据来源或版本</label><input id="import-source" type="text" maxlength="2000" placeholder="如数据集名称、版本或本地整理批次"><label class="field-label" for="import-license">使用许可或授权依据</label><input id="import-license" type="text" maxlength="1000" placeholder="未核实请留空，不自动推断许可"><label class="field-label" for="import-label0">标签 0 的定义</label><input id="import-label0" type="text" maxlength="1000" placeholder="依实际数据定义填写"><label class="field-label" for="import-label1">标签 1 的定义</label><input id="import-label1" type="text" maxlength="1000" placeholder="依实际数据定义填写"></details>
+          <div class="upload-zone"><div class="upload-icon">↥</div><div><strong>导入本地数据文件</strong><span>最多 15,000 条，每个标签至少 3 条</span></div><label class="button secondary" for="file">选择文件</label><input id="file" type="file" accept=".csv,.jsonl,text/csv" hidden></div>
+          <div class="import-actions"><button id="demo" class="text-button">使用本地虚构示例 →</button><span id="upload-message">原始数据将保存在本地工作区</span></div>
+          <label class="field-label" for="datasets">已导入的数据集</label><select id="datasets"><option value="">选择数据集</option></select>
+        </section>
+        <section class="panel scan"><div class="panel-head"><div><span class="eyebrow">02 / SCREENING</span><h2>自动筛查</h2><p>按线索排序，优先隔离需要复核的样本。</p></div></div>
+          <label class="field-label" for="method">筛查线索</label><select id="method"><option value="" selected>请选择筛查方法</option><option value="trained_spectral_last">微调模型表示 · 单层谱基线（研究）</option><option value="trained_spectral_layers">微调模型表示 · 跨层消融（研究）</option><option value="frozen_spectral">固定编码器表示 · 谱基线（研究）</option><option value="neural_cluster">神经表征聚类 · 英文实验</option><option value="neural_hybrid">聚类与损失联合排序 · 探索候选</option><option value="disagreement">标签与预测不一致 · 轻量基线</option><option value="spectral">字符表示异常 · 轻量基线</option><option value="multi_signal">结构化尾部路由 · 辅助对照</option><option value="shared_marker">共享句末标记 · 辅助对照</option></select>
+          <label class="field-label" for="screen-profile">模型执行配置（非防护效果保证）</label><select id="screen-profile"><option value="reference_fp32">参考：FP32 / 有效batch16</option><option value="optimized_bf16_16">同批量候选：BF16 / batch16 / 动态padding</option><option value="matched_fp32_128">大批量对照：FP32 / 有效batch128 / 微批16累积</option><option value="throughput_bf16_128">吞吐候选：BF16 / batch128 / 动态padding</option><option value="throughput_bf16_256">高吞吐候选：BF16 / batch256 / 动态padding</option></select>
+          <label class="field-label range-label" for="percentage">优先复核比例 <strong id="percentage-value">10%</strong></label><input id="percentage" type="range" min="1" max="50" value="10"><div class="range-ends"><span>1%</span><span>50%</span></div>
+          <button id="screen" class="button primary" disabled>开始筛查 <span>→</span></button><p class="micro" id="screen-limit" role="status"></p><div class="micro" id="method-note">重新筛查会重置已有复核状态，并保留操作记录。</div>
+        </section>
+      </div>
+      <section class="panel provenance-panel" aria-labelledby="provenance-title"><div class="panel-head"><div><span class="eyebrow">DATA / PROVENANCE</span><h2 id="provenance-title">数据溯源与质量检查</h2><p id="provenance-status" role="status">选择数据集后校验原始输入。</p></div></div><p id="provenance-card" class="micro"></p><p id="provenance-quality" class="micro"></p><p id="provenance-hash" class="micro provenance-hash"></p><div id="provenance-examples" class="micro"></div><p class="micro">仅报告，不自动去重、修改标签或认定投毒。规范化匹配不证明语义相同；未检查语义近重复。原始字节与数据卡随导出、工作区备份保留，可能含原文件额外字段。</p></section>
+      <section class="panel" aria-labelledby="tasks-title">
+        <div class="panel-head"><div><span class="eyebrow">RUNTIME / JOBS</span><h2 id="tasks-title">研究任务控制台</h2><p id="worker-status" role="status">正在检查本地工作进程…</p></div><span class="chip">持久队列 · 单机单执行槽</span></div>
+        <p class="micro">关闭或刷新网页不终止已提交任务。微调表示方法逐训练步检查取消，每50步保存可校验的模型、优化器和随机状态；安全停机尽量保存当前完整步，强制退出可能重算未保存步骤。其他方法仅支持完整评分恢复。资源锁只覆盖本工作区执行器，不控制其他软件。</p>
+        <div class="table-wrap"><table><thead><tr><th>任务 / 方法</th><th>状态 / 阶段</th><th>版本 / 尝试</th><th>操作</th></tr></thead><tbody id="job-records"></tbody></table></div>
+        <p id="job-empty" class="micro">当前数据集还没有任务。</p>
+      </section>
+      <section class="stats" aria-label="数据概况"><div><span>数据总量</span><strong id="stat-total">—</strong><small>条样本</small></div><div><span>隔离中</span><strong id="stat-quarantined">—</strong><small id="stat-review-pending">等待筛查</small></div><div><span>已恢复</span><strong id="stat-restored">—</strong><small>恢复到保留集的样本</small></div><div><span>样本标签</span><strong id="stat-labels">—</strong><small>0 / 1 原始数量</small></div></section>
+      <section class="panel review" id="review-section"><div class="panel-head"><div><span class="eyebrow">03 / REVIEW</span><h2>复核样本 <span id="review-count" class="count">0</span></h2><p>查看线索后保留隔离，或将样本恢复到导出数据。</p></div><div class="review-actions"><select id="filter" aria-label="筛选状态"><option value="quarantined">全部隔离样本</option><option value="review_pending">待复核</option><option value="review_confirmed">已复核仍隔离</option><option value="restored">已恢复</option><option value="retained">未隔离</option><option value="pending">尚未筛查</option><option value="all">全部样本</option></select><a id="export" class="button secondary disabled" href="#">导出结果 ↓</a></div></div>
+        <div class="table-wrap"><table><thead><tr><th><input id="select-page" type="checkbox" aria-label="选择本页隔离样本"></th><th>编号</th><th>文本样本</th><th>原标签</th><th>筛查分数</th><th>状态</th><th>操作</th></tr></thead><tbody id="records"></tbody></table><div id="empty" class="empty"><div>◇</div><strong>还没有待复核样本</strong><span>导入数据并完成筛查后，结果会显示在这里。</span></div></div>
+        <div class="pagination"><span id="page-info">—</span><div><button id="confirm-selected" class="page-button" disabled>确认选中继续隔离</button><button id="restore-selected" class="page-button" disabled>恢复本页选中</button><button id="prev" class="page-button">← 上一页</button><button id="next" class="page-button">下一页 →</button></div></div>
+      </section>
+      <section class="panel fixed-review-panel" id="fixed-review" aria-labelledby="fixed-title">
+        <div class="panel-head"><div><span class="eyebrow">REVIEW / FIXED QUEUE</span><h2 id="fixed-title">固定队列复核</h2><p>封存当前隔离快照，按固定顺序开展逐条复核。</p></div><span class="chip">组织者操作</span></div>
+        <div class="fixed-review-layout"><div><p class="fixed-explainer">队列按分数降序选取，分数相同时按样本编号排序。复核者页面只显示样本与线索；结果可在核对原始版本后回写。</p><div class="fixed-steps"><span><b>01</b> 生成队列</span><span><b>02</b> 独立复核</span><span><b>03</b> 核对并回写</span></div><p class="micro">组织者包包含原数据和编号映射，只应将包内 queue.json 交给复核者。页面隔离不能限制本机其他文件访问。</p><details class="fixed-help"><summary>生成后如何开始复核？</summary><ol><li>组织者保存完整包及摘要，只将 queue.json 和队列摘要提供给复核者。</li><li>按项目中的“固定队列复核操作手册”启动独立复核页面，逐条填写并下载结果。</li><li>组织者核对源版本、结果与摘要后回写；跳过样本保留原状。</li></ol></details></div>
+        <form id="fixed-review-form" class="fixed-review-form"><label class="field-label" for="fixed-count">队列样本数</label><div class="fixed-controls"><input id="fixed-count" type="number" min="1" max="500" value="40" required><button id="fixed-create" class="button primary" type="submit" disabled>生成组织者包 <span>→</span></button></div><p id="fixed-status" class="micro" role="status">请选择已筛查数据集。</p><p class="micro">队列生成后不改变当前数据。请在任何复核决定前封存，且数量不能超过待复核隔离样本。</p></form></div>
+        <form id="fixed-apply-form" class="fixed-review-form"><h3>回写复核结果</h3><label class="field-label" for="fixed-package">组织者包 ZIP</label><input id="fixed-package" type="file" accept=".zip" required><label class="field-label" for="fixed-results">复核结果 JSON</label><input id="fixed-results" type="file" accept=".json" required><p class="micro">先检查队列和结果，确认后应用到当前数据集。源数据发生变化时会拒绝回写。操作前建议备份工作区。</p><button class="button secondary" type="submit">检查并回写</button><p id="fixed-apply-status" class="micro" role="status"></p></form>
+      </section>
+      <section class="panel" aria-labelledby="evaluation-title" id="evaluation-panel">
+        <div class="panel-head"><div><span class="eyebrow">04 / INDEPENDENT EVALUATION</span><h2 id="evaluation-title">独立重训评估</h2><p>未清洗、当前复核版本、同数量随机隔离三组；使用相同更新预算，不把隔离检出率当成清洗效果。</p></div></div>
+        <p class="micro">原始集及三个训练组均需200—15000条；测试集8—2000条。CSV/JSONL仅测分类能力；可选JSON评测包提供clean与pairs，才能测受控配对风险。测试文本不进入筛查器，已有结果不能用来调节同一独立测试的筛查参数。</p>
+        <label class="field-label" for="evaluation-file">独立测试文件（CSV、JSONL或JSON评测包）</label>
+        <input id="evaluation-file" type="file" accept=".csv,.jsonl,.json">
+        <div class="grid"><div><label class="field-label" for="evaluation-seeds">对照种子</label><select id="evaluation-seeds"><option value="7,19,43">7 / 19 / 43 · 共9次训练</option><option value="7">仅7 · 共3次训练，不衡量种子波动</option></select></div><div><label class="field-label" for="evaluation-steps">每组优化器更新数</label><select id="evaluation-steps"><option value="375">375 · 正式对照预算</option><option value="50">50 · 仅工程验收，不作为防护效果结论</option></select></div></div>
+        <label class="field-label" for="evaluation-profile">三组统一执行配置</label><select id="evaluation-profile"><option value="reference_fp32">参考：FP32 / 有效batch16</option><option value="optimized_bf16_16">同批量候选：BF16 / batch16</option><option value="matched_fp32_128">同batch128对照：FP32 / 微批16累积</option><option value="throughput_bf16_128">吞吐候选：BF16 / batch128</option><option value="throughput_bf16_256">高吞吐候选：BF16 / batch256</option></select>
+        <p class="micro">改变有效batch会改变样本曝光量与训练轨迹；相同更新数不代表跨配置等预算。配置写入任务和报告，禁止恢复时偷偷切换。</p>
+        <div class="review-actions"><button id="evaluate-submit" class="button primary" disabled>提交三组评估</button><a id="evaluation-report" class="button secondary disabled" href="#">下载完整评估报告</a></div>
+        <p id="evaluation-status" role="status" class="micro">尚未选择数据集。</p>
+        <div class="table-wrap"><table><thead><tr><th>对照 / 种子</th><th>训练 / 隔离数</th><th>准确率 / 宏F1</th><th>定向误判 / 测试数</th><th>配对翻转 / 原文正确数</th></tr></thead><tbody id="evaluation-records"></tbody></table></div>
+        <p id="evaluation-note" class="micro">没有配对测试时，后门风险显示“未测”，而不是0。</p>
+      </section>
+      <footer>语盾 · 实验性训练数据筛查工具 <span>数据和实验结果需结合人工复核</span></footer>
+    </main>
+  </div>
+  <dialog id="audit-dialog" aria-labelledby="audit-title">
+    <form id="audit-form">
+      <div class="panel-head"><div><span class="eyebrow">AUDITED REVIEW</span><h2 id="audit-title">逐条留痕复核</h2><p>决定与说明会写入导出的审计记录。复核决定不等同于确认投毒。</p></div></div>
+      <p id="audit-sample-id" class="field-label"></p><div id="audit-sample" class="audit-sample"></div>
+      <label class="field-label" for="audit-decision">复核决定</label><select id="audit-decision" required><option value="quarantined">继续隔离</option><option value="restored">恢复样本</option></select>
+      <label class="field-label" for="audit-reason">原因类别</label><select id="audit-reason" required><option value="">请选择</option><option value="normal_context">正常上下文</option><option value="label_conflict">标签与内容冲突</option><option value="suspicious_structure">可疑结构或指令</option><option value="uncertain">无法判断，保留说明</option><option value="other">其他</option></select>
+      <label class="field-label" for="audit-note">复核说明（1–500 字）</label><textarea id="audit-note" maxlength="500" required></textarea>
+      <label class="field-label" for="audit-reviewer">复核代号（请勿填写真实姓名）</label><input id="audit-reviewer" maxlength="32" pattern="[A-Za-z0-9_-]{1,32}" required autocomplete="off">
+      <label class="field-label" for="audit-actor">操作来源声明</label><select id="audit-actor" required><option value="">请选择，不自动认定真人</option><option value="declared_human">本人进行人工复核（身份未经验证）</option><option value="automated">自动化测试或演示（不计入真人研究）</option></select>
+      <p id="audit-timer" class="micro" role="status">活动计时：0 秒</p><p class="micro">仅累计页面可见且获得焦点的时间，支持暂停；计时由浏览器上报，不代表真实注意力或独立人工评审。</p>
+      <p id="audit-error" class="audit-error" role="alert"></p>
+      <div class="audit-buttons"><button type="button" id="audit-pause" class="button secondary">暂停计时</button><button type="button" id="audit-cancel" class="button secondary">取消</button><button type="submit" id="audit-submit" class="button primary">提交复核</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>

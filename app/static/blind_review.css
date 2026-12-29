@@ -1,0 +1,44 @@
+/* Fixed blind review page. Dark engineering theme. */
+:root {
+  color-scheme: dark;
+  --bg: #0d1517;
+  --bg-panel: #0f1a1d;
+  --bg-inset: #0a1214;
+  --line: #1e2f33;
+  --line-strong: #2a4147;
+  --text: #d5e3e0;
+  --text-dim: #8ba39d;
+  --text-faint: #5f7772;
+  --accent: #3ecf9a;
+  --accent-deep: #237a5e;
+  --accent-soft: #12302a;
+  --danger: #d97b6c;
+  --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 850px; padding: 36px 24px 64px; margin: auto; }
+h1 { margin: 6px 0; font-size: 32px; letter-spacing: -.03em; }
+h2 { font-size: 16px; margin: 24px 0 10px; }
+header p { color: var(--text-dim); }
+.eyebrow { color: var(--accent); font-weight: 700; letter-spacing: .08em; }
+.panel { margin-top: 26px; background: var(--bg-panel); border: 1px solid var(--line); border-radius: 14px; padding: 28px; box-shadow: 0 12px 30px rgba(0, 0, 0, .3); }
+.metrics { display: flex; flex-wrap: wrap; gap: 12px; color: var(--accent); font-weight: 600; font-family: var(--mono); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; line-height: 1.7; background: var(--bg-inset); border: 1px solid var(--line); border-radius: 8px; padding: 16px; max-height: 420px; overflow-y: auto; }
+.clue { color: var(--text-faint); line-height: 1.5; }
+label { display: block; font-weight: 600; margin: 16px 0 7px; color: var(--text-dim); }
+select, input, textarea { width: 100%; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--bg-inset); color: var(--text); padding: 10px; font: inherit; }
+select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+textarea { min-height: 86px; resize: vertical; }
+button { border: 1px solid var(--line-strong); border-radius: 6px; padding: 10px 15px; background: var(--bg-inset); color: var(--text); font: inherit; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent-deep); color: var(--accent); }
+button[type=submit] { background: var(--accent-deep); border-color: var(--accent-deep); color: #eafff5; }
+button[type=submit]:hover:not(:disabled) { background: #1b9c72; border-color: #1b9c72; color: #eafff5; }
+button:disabled { opacity: .5; cursor: default; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; }
+#error { color: var(--danger); white-space: pre-wrap; }
+#results { color: var(--accent); }
+#clock { font-family: var(--mono); color: var(--text-dim); }

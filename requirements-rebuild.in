@@ -1,0 +1,17 @@
+# Direct dependencies for a clean Windows Python 3.12 rebuild experiment.
+# This is an input specification, not a transitive hash lock.
+# Install the CUDA-compatible torch wheel separately before this file.
+Flask==3.1.2
+waitress==3.0.2
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.16.3
+scikit-learn==1.6.1
+transformers==4.51.3
+huggingface-hub==0.36.0
+tokenizers==0.21.4
+safetensors==0.6.2
+umap-learn==0.5.11
+numba==0.63.1
+joblib==1.5.3
+threadpoolctl==3.6.0
